@@ -1,0 +1,45 @@
+name: Build VSB Studio v3 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip Latest Project
+        run: unzip -o "*.zip"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Install & Sync Capacitor
+        working-directory: vsb-audio-visualizer-android
+        run: |
+          npm install
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: vsb-audio-visualizer-android/android
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VSB-Audio-Visualizer-Studio-v3-APK
+          path: vsb-audio-visualizer-android/android/app/build/outputs/apk/debug/app-debug.apk
+          
